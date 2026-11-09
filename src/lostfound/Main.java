@@ -1,5 +1,14 @@
+package lostfound;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Campus Lost-and-Found system: project setup OK");
+        try (Connection conn = DBConnection.getConnection()) {
+            System.out.println("Connected to: " + conn.getCatalog());
+        } catch (SQLException e) {
+            System.out.println("Connection failed: " + e.getMessage());
+        }
     }
 }
