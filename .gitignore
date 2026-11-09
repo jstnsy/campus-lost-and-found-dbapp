@@ -7,3 +7,9 @@
 .idea/
 .DS_Store
 Thumbs.db
+
+# Compiled output
+bin/
+
+# Local database credentials
+config/db.properties
