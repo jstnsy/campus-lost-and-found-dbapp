@@ -18,7 +18,3 @@ A MySQL-based database application for managing lost-and-found items and claims 
 - `docs/` - proposal, ERD, and other documentation
 - `database/` - SQL scripts (schema, seed data, report queries)
 - `src/` - application source code
-
-## Setup
-
-Setup instructions will be added as the project develops.
