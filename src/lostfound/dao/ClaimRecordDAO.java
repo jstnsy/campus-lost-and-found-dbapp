@@ -1,4 +1,4 @@
-package database.model;
+package lostfound.dao;
 
 public class ClaimRecordDAO {
     

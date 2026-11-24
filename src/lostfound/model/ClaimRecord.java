@@ -1,4 +1,4 @@
-package database.model;
+package lostfound.model;
 
 import java.time.LocalDateTime;
 
