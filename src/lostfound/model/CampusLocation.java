@@ -1,37 +1,38 @@
 package lostfound.model;
 
-public class CampusLocation 
-{
-    private int location_id; // Primary Key
-    private String building_name;
-    private String specific_area;
-    private String location_type;
+public class CampusLocation {
+    private int locationId;
+    private String buildingName;
+    private String specificArea;
+    private String locationType;
 
-    public CampusLocation(int location_id, String building_name, String specific_area, String location_type) 
-    {
-        this.location_id = location_id;
-        this.building_name = building_name;
-        this.specific_area = specific_area;
-        this.location_type = location_type;
+    // For a new location: the database assigns the ID
+    public CampusLocation(String buildingName, String specificArea, String locationType) {
+        this(0, buildingName, specificArea, locationType);
     }
 
-    public int getLocation_id() 
-    {
-        return location_id;
+    // For a location read from the database
+    public CampusLocation(int locationId, String buildingName, String specificArea, String locationType) {
+        this.locationId = locationId;
+        this.buildingName = buildingName;
+        this.specificArea = specificArea;
+        this.locationType = locationType;
     }
 
-    public String getBuilding_name() 
-    {
-        return building_name;
-    }
+    public int getLocationId() { return locationId; }
+    public void setLocationId(int locationId) { this.locationId = locationId; }
 
-    public String getSpecific_area() 
-    {
-        return specific_area;
-    }
+    public String getBuildingName() { return buildingName; }
+    public void setBuildingName(String buildingName) { this.buildingName = buildingName; }
 
-    public String getLocation_type() 
-    {
-        return location_type;
+    public String getSpecificArea() { return specificArea; }
+    public void setSpecificArea(String specificArea) { this.specificArea = specificArea; }
+
+    public String getLocationType() { return locationType; }
+    public void setLocationType(String locationType) { this.locationType = locationType; }
+
+    @Override
+    public String toString() {
+        return locationId + " | " + buildingName + " | " + specificArea + " | " + locationType;
     }
 }
