@@ -1,0 +1,21 @@
+package lostfound.ui;
+
+import javax.swing.JFrame;
+import javax.swing.JTabbedPane;
+
+public class MainFrame extends JFrame {
+
+    public MainFrame() {
+        super("Campus Lost-and-Found and Claim Management System");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("Staff Activity Report", new StaffActivityPanel());
+        // Each teammate adds their own tab here later, e.g.:
+        // tabs.addTab("Items", new ItemPanel());
+        add(tabs);
+
+        setSize(800, 500);
+        setLocationRelativeTo(null);   // center on screen
+    }
+}
