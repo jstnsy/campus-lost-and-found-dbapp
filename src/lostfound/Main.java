@@ -1,14 +1,11 @@
 package lostfound;
 
-import java.sql.Connection;
-import java.sql.SQLException;
+import javax.swing.SwingUtilities;
+
+import lostfound.ui.MainFrame;
 
 public class Main {
     public static void main(String[] args) {
-        try (Connection conn = DBConnection.getConnection()) {
-            System.out.println("Connected to: " + conn.getCatalog());
-        } catch (SQLException e) {
-            System.out.println("Connection failed: " + e.getMessage());
-        }
+        SwingUtilities.invokeLater(() -> new MainFrame().setVisible(true));
     }
 }
