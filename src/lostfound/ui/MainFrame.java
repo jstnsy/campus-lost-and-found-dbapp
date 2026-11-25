@@ -10,6 +10,7 @@ public class MainFrame extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
         JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("Users", new UserPanel());
         tabs.addTab("Staff Activity Report", new StaffActivityPanel());
         // Each teammate adds their own tab here later, e.g.:
         // tabs.addTab("Items", new ItemPanel());
