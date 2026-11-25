@@ -13,17 +13,21 @@ import lostfound.model.UserRecord;
 
 public class UserRecordDAO {
 
+    private static final String COLUMNS =
+            "user_id, id_number, first_name, last_name, email, contact_number, role, department";
+
     public void add(UserRecord u) throws SQLException {
-        String sql = "INSERT INTO users (first_name, last_name, email, contact_number, role, department) "
-                   + "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (id_number, first_name, last_name, email, contact_number, role, department) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, u.getFirstName());
-            ps.setString(2, u.getLastName());
-            ps.setString(3, u.getEmail());
-            ps.setString(4, u.getContactNumber());   // null is stored as NULL
-            ps.setString(5, u.getRole());
-            ps.setString(6, u.getDepartment());      // null is stored as NULL
+            ps.setString(1, u.getIdNumber());        // null is stored as NULL (visitors)
+            ps.setString(2, u.getFirstName());
+            ps.setString(3, u.getLastName());
+            ps.setString(4, u.getEmail());
+            ps.setString(5, u.getContactNumber());
+            ps.setString(6, u.getRole());
+            ps.setString(7, u.getDepartment());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -34,17 +38,18 @@ public class UserRecordDAO {
     }
 
     public boolean update(UserRecord u) throws SQLException {
-        String sql = "UPDATE users SET first_name = ?, last_name = ?, email = ?, "
+        String sql = "UPDATE users SET id_number = ?, first_name = ?, last_name = ?, email = ?, "
                    + "contact_number = ?, role = ?, department = ? WHERE user_id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, u.getFirstName());
-            ps.setString(2, u.getLastName());
-            ps.setString(3, u.getEmail());
-            ps.setString(4, u.getContactNumber());
-            ps.setString(5, u.getRole());
-            ps.setString(6, u.getDepartment());
-            ps.setInt(7, u.getUserId());
+            ps.setString(1, u.getIdNumber());
+            ps.setString(2, u.getFirstName());
+            ps.setString(3, u.getLastName());
+            ps.setString(4, u.getEmail());
+            ps.setString(5, u.getContactNumber());
+            ps.setString(6, u.getRole());
+            ps.setString(7, u.getDepartment());
+            ps.setInt(8, u.getUserId());
             return ps.executeUpdate() > 0;
         }
     }
@@ -60,8 +65,7 @@ public class UserRecordDAO {
     }
 
     public UserRecord findById(int userId) throws SQLException {
-        String sql = "SELECT user_id, first_name, last_name, email, contact_number, role, department "
-                   + "FROM users WHERE user_id = ?";
+        String sql = "SELECT " + COLUMNS + " FROM users WHERE user_id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, userId);
@@ -77,8 +81,7 @@ public class UserRecordDAO {
 
     // Pass null for a filter you do not want to apply
     public List<UserRecord> listFiltered(String role, String department) throws SQLException {
-        String sql = "SELECT user_id, first_name, last_name, email, contact_number, role, department "
-                   + "FROM users "
+        String sql = "SELECT " + COLUMNS + " FROM users "
                    + "WHERE (? IS NULL OR role = ?) AND (? IS NULL OR department = ?) "
                    + "ORDER BY last_name, first_name";
         List<UserRecord> result = new ArrayList<>();
@@ -100,10 +103,11 @@ public class UserRecordDAO {
     private UserRecord fromRow(ResultSet rs) throws SQLException {
         return new UserRecord(
                 rs.getInt("user_id"),
+                rs.getString("id_number"),        // null for visitors
                 rs.getString("first_name"),
                 rs.getString("last_name"),
                 rs.getString("email"),
-                rs.getString("contact_number"),   // null if the column is NULL
+                rs.getString("contact_number"),
                 rs.getString("role"),
                 rs.getString("department"));
     }
