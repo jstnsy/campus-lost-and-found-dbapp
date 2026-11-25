@@ -24,7 +24,7 @@ public final class Constants {
 
     // ---- users.department ----
     public static final List<String> DEPARTMENTS =
-            List.of("BAGCED", "CCS", "CLA", "COS", "GCOE", "RVRCOB", "SOE",
+            List.of("BAGCED", "CCS", "CLA", "COS", "GCOE", "RVRCOB", "SOE", "TDSOL", "SHS",
                     "Administrative Office", "Other");
 
     // ---- items.category ----

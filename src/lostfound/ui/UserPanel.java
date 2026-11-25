@@ -29,7 +29,7 @@ public class UserPanel extends JPanel {
     private final JComboBox<String> roleFilter = new JComboBox<>();
     private final JComboBox<String> departmentFilter = new JComboBox<>();
     private final DefaultTableModel tableModel = new DefaultTableModel(
-            new String[] {"ID", "First Name", "Last Name", "Email", "Contact", "Role", "Department"}, 0) {
+            new String[] {"ID", "ID Number", "First Name", "Last Name", "Email", "Contact", "Role", "Department"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;   // edits go through the dialog, not the table
@@ -99,7 +99,7 @@ public class UserPanel extends JPanel {
             tableModel.setRowCount(0);
             for (UserRecord u : users) {
                 tableModel.addRow(new Object[] {
-                        u.getUserId(), u.getFirstName(), u.getLastName(), u.getEmail(),
+                        u.getUserId(), u.getIdNumber(), u.getFirstName(), u.getLastName(), u.getEmail(),
                         u.getContactNumber(), u.getRole(), u.getDepartment()});
             }
         } catch (SQLException ex) {
@@ -189,7 +189,9 @@ public class UserPanel extends JPanel {
         if (ex.getErrorCode() == 1451) {
             message = "This user is still referenced by items or claims, so it cannot be deleted.";
         } else if (ex.getErrorCode() == 1062) {
-            message = "A user with this email already exists.";
+            message = ex.getMessage().contains("id_number")
+                    ? "A user with this ID number already exists."
+                    : "A user with this email already exists.";
         } else {
             message = ex.getMessage();
         }

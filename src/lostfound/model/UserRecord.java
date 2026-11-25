@@ -2,6 +2,7 @@ package lostfound.model;
 
 public class UserRecord {
     private int userId;
+    private String idNumber;        // 8-digit DLSU ID; null for visitors
     private String firstName;
     private String lastName;
     private String email;
@@ -10,15 +11,16 @@ public class UserRecord {
     private String department;      // may be null (visitors)
 
     // For a new user: the database assigns the ID
-    public UserRecord(String firstName, String lastName, String email,
+    public UserRecord(String idNumber, String firstName, String lastName, String email,
                       String contactNumber, String role, String department) {
-        this(0, firstName, lastName, email, contactNumber, role, department);
+        this(0, idNumber, firstName, lastName, email, contactNumber, role, department);
     }
 
     // For a user read from the database
-    public UserRecord(int userId, String firstName, String lastName, String email,
+    public UserRecord(int userId, String idNumber, String firstName, String lastName, String email,
                       String contactNumber, String role, String department) {
         this.userId = userId;
+        this.idNumber = idNumber;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -29,6 +31,9 @@ public class UserRecord {
 
     public int getUserId() { return userId; }
     public void setUserId(int userId) { this.userId = userId; }
+
+    public String getIdNumber() { return idNumber; }
+    public void setIdNumber(String idNumber) { this.idNumber = idNumber; }
 
     public String getFirstName() { return firstName; }
     public void setFirstName(String firstName) { this.firstName = firstName; }
@@ -50,7 +55,7 @@ public class UserRecord {
 
     @Override
     public String toString() {
-        return userId + " | " + firstName + " " + lastName + " | " + email + " | "
-                + role + " | " + department;
+        return userId + " | " + idNumber + " | " + firstName + " " + lastName + " | "
+                + email + " | " + role + " | " + department;
     }
 }

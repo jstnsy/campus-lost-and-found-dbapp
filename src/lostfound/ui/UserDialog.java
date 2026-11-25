@@ -22,6 +22,8 @@ public class UserDialog extends JDialog {
 
     private static final String NONE = "(none)";
 
+    private final boolean readOnly;
+    private final JTextField idNumber = new JTextField(20);
     private final JTextField firstName = new JTextField(20);
     private final JTextField lastName = new JTextField(20);
     private final JTextField email = new JTextField(20);
@@ -35,6 +37,7 @@ public class UserDialog extends JDialog {
     public UserDialog(Window owner, UserRecord existing, boolean readOnly) {
         super(owner, readOnly ? "View User" : (existing == null ? "Add User" : "Edit User"),
                 ModalityType.APPLICATION_MODAL);
+        this.readOnly = readOnly;
 
         department.addItem(NONE);
         for (String d : Constants.DEPARTMENTS) {
@@ -42,6 +45,7 @@ public class UserDialog extends JDialog {
         }
 
         if (existing != null) {
+            idNumber.setText(existing.getIdNumber() == null ? "" : existing.getIdNumber());
             firstName.setText(existing.getFirstName());
             lastName.setText(existing.getLastName());
             email.setText(existing.getEmail());
@@ -50,17 +54,23 @@ public class UserDialog extends JDialog {
             department.setSelectedItem(existing.getDepartment() == null ? NONE : existing.getDepartment());
         }
 
+        // Added after the fields are filled in, so loading a user does not clear its ID
+        role.addActionListener(e -> updateIdFieldState());
+        updateIdFieldState();
+
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
         form.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        form.add(new JLabel("Role:"));           form.add(role);
+        form.add(new JLabel("ID number:"));      form.add(idNumber);
         form.add(new JLabel("First name:"));     form.add(firstName);
         form.add(new JLabel("Last name:"));      form.add(lastName);
         form.add(new JLabel("Email:"));          form.add(email);
         form.add(new JLabel("Contact number:")); form.add(contactNumber);
-        form.add(new JLabel("Role:"));           form.add(role);
         form.add(new JLabel("Department:"));     form.add(department);
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         if (readOnly) {
+            idNumber.setEditable(false);
             firstName.setEditable(false);
             lastName.setEditable(false);
             email.setEditable(false);
@@ -90,12 +100,29 @@ public class UserDialog extends JDialog {
         return result;
     }
 
+    // Visitors have no DLSU ID, so their ID box is cleared and disabled
+    private void updateIdFieldState() {
+        if (readOnly) return;
+        boolean visitor = Constants.ROLE_VISITOR.equals(role.getSelectedItem());
+        if (visitor) {
+            idNumber.setText("");
+        }
+        idNumber.setEnabled(!visitor);
+    }
+
     private void save() {
+        String id = idNumber.getText().trim();
         String first = firstName.getText().trim();
         String last = lastName.getText().trim();
         String mail = email.getText().trim();
         String contact = contactNumber.getText().trim();
+        boolean visitor = Constants.ROLE_VISITOR.equals(role.getSelectedItem());
 
+        if (!visitor && !id.matches("\\d{8}")) {
+            JOptionPane.showMessageDialog(this,
+                    "Students, faculty, and staff need an ID number of exactly 8 digits (for example 12345926).");
+            return;
+        }
         if (first.isEmpty() || last.isEmpty() || mail.isEmpty()) {
             JOptionPane.showMessageDialog(this, "First name, last name, and email are required.");
             return;
@@ -112,7 +139,7 @@ public class UserDialog extends JDialog {
         }
 
         String dept = NONE.equals(department.getSelectedItem()) ? null : (String) department.getSelectedItem();
-        result = new UserRecord(first, last, mail,
+        result = new UserRecord(visitor ? null : id, first, last, mail,
                 contact.isEmpty() ? null : contact,
                 (String) role.getSelectedItem(), dept);
         dispose();
