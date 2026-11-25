@@ -21,14 +21,23 @@ CREATE TABLE campus_locations (
 
 CREATE TABLE users (
     user_id        INT AUTO_INCREMENT PRIMARY KEY,
+    id_number      VARCHAR(8)   NULL,
     first_name     VARCHAR(50)  NOT NULL,
     last_name      VARCHAR(50)  NOT NULL,
     email          VARCHAR(100) NOT NULL,
     contact_number VARCHAR(20)  NULL,
     role           ENUM('Student', 'Faculty', 'Visitor', 'Lost and Found Staff') NOT NULL,
-    department     ENUM('BAGCED', 'CCS', 'CLA', 'COS', 'GCOE', 'RVRCOB', 'SOE',
+    department     ENUM('BAGCED', 'CCS', 'CLA', 'COS', 'GCOE', 'RVRCOB', 'SOE', 'TDSOL', 'SHS',
                         'Administrative Office', 'Other') NULL,
-    CONSTRAINT uq_user_email UNIQUE (email)
+    CONSTRAINT uq_user_email UNIQUE (email),
+    CONSTRAINT uq_user_id_number UNIQUE (id_number),
+    -- DLSU ID: 3-digit batch + 5 digits, e.g. 12345926
+    CONSTRAINT chk_user_id_format CHECK (id_number IS NULL OR id_number REGEXP '^[0-9]{8}$'),
+    -- Visitors have no ID number; everyone else must have one
+    CONSTRAINT chk_user_id_role CHECK (
+        (role = 'Visitor' AND id_number IS NULL)
+        OR (role <> 'Visitor' AND id_number IS NOT NULL)
+    )
 );
 
 CREATE TABLE items (
