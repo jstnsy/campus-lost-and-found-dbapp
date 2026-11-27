@@ -1,5 +1,148 @@
 package lostfound.dao;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.time.LocalDate;
+import java.sql.Date;
+
+import lostfound.DBConnection;
+import lostfound.model.ItemRecord;
+
 public class ItemRecordDAO {
+    private static final String COLUMNS =
+            "item_id, item_name, description, category, location_id, date_found, found_by, item_status";
     
+    public void add(ItemRecord i) throws SQLException {
+        String sql = "INSERT INTO items (item_name, description, category, location_id, date_found, found_by, item_status) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, i.getItem_name());        
+            ps.setString(2, i.getDescription());
+            ps.setString(3, i.getCategory());
+            ps.setInt(4, i.getLocation_id()); //foreign key
+            ps.setDate(5, Date.valueOf(i.getDate_found())); //date
+            ps.setInt(6, i.getFound_by());
+            ps.setString(7, i.getItem_status().name()); //enum
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    i.setItem_id(keys.getInt(1));
+                }
+            }
+        }
+    }
+
+    public boolean update(ItemRecord i) throws SQLException {
+        String sql = "UPDATE items SET item_name = ?, description = ?, category = ?, location_id = ?, "
+                + "date_found = ?, found_by = ?, item_status = ? WHERE item_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, i.getItem_name());
+            ps.setString(2, i.getDescription());
+            ps.setString(3, i.getCategory());
+            ps.setInt(4, i.getLocation_id());
+            ps.setDate(5, Date.valueOf(i.getDate_found()));
+            ps.setInt(6, i.getFound_by());
+            ps.setString(7, i.getItem_status().name());
+            ps.setInt(8, i.getItem_id());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+        // MySQL refuses (SQLException) if the  item is referenced by   claims
+    public boolean delete(int item_id) throws SQLException {
+        String sql = "DELETE FROM items WHERE item_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, item_id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public ItemRecord findById(int item_id) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM items WHERE item_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, item_id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? fromRow(rs) : null;
+            }
+        }
+    }
+
+/*  idk theres no null ig?
+    public List<ItemRecord> listAll() throws SQLException {
+        return listFiltered(null, null);
+    }
+
+    
+    public List<ItemRecord> listFiltered() throws SQLException {
+    } 
+
+    
+*/
+    //filter for claimed or unclaimed
+    public List<ItemRecord> listByStatus(ItemRecord.ItemStatus status) throws SQLException {
+    String sql = "SELECT " + COLUMNS + " FROM items WHERE item_status = ?";
+
+    List<ItemRecord> result = new ArrayList<>();
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setString(1, status.name());
+
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                result.add(fromRow(rs));
+            }
+        }
+    }
+
+    return result;
+    }
+
+
+    public List<ItemRecord> listAll() throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM items ORDER BY item_id";
+
+        List<ItemRecord> result = new ArrayList<>();
+
+        try (Connection conn = DBConnection.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                result.add(fromRow(rs));
+            }
+        }
+
+        return result;
+    }
+
+    private ItemRecord fromRow(ResultSet rs) throws SQLException {
+        return new ItemRecord(
+            rs.getInt("item_id"),
+            rs.getString("item_name"),
+            rs.getString("description"),
+            rs.getString("category"),
+            rs.getDate("date_found").toLocalDate(),
+            ItemRecord.ItemStatus.valueOf(rs.getString("item_status").toUpperCase()),
+            rs.getInt("location_id"),
+            rs.getInt("found_by")
+        );
+    }
+
+    //this is for converting the all upercase enums to lowercase except first letter
+    private String statusToDb(ItemRecord.ItemStatus status) {
+        String name = status.name().toLowerCase();
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+
 }
