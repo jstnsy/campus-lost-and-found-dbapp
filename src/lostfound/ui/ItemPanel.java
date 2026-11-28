@@ -2,8 +2,13 @@ package lostfound.ui;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.Month;
+import java.time.format.TextStyle;
 import java.util.List;
+import java.util.Locale;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -16,19 +21,22 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
+import lostfound.Constants;
 import lostfound.dao.ItemRecordDAO;
 import lostfound.model.ItemRecord;
 
-// The "item" tab: list, filter, view, add, edit, and delete items.
+// The "Items" tab: list, filter, view, add, edit, and delete items.
 public class ItemPanel extends JPanel {
 
     private static final String ALL = "(All)";
 
     private final ItemRecordDAO dao = new ItemRecordDAO();
-    //changed the filters
     private final JComboBox<String> statusFilter = new JComboBox<>();
+    private final JComboBox<String> categoryFilter = new JComboBox<>();
+    private final JComboBox<String> yearFilter = new JComboBox<>();
+    private final JComboBox<String> monthFilter = new JComboBox<>();   // index 0 = (All), 1-12 = January-December
     private final DefaultTableModel tableModel = new DefaultTableModel(
-            new String[] { "ID", "Item Name", "Description", "Category", "Location", "Date Found", "Found By", "Status"}, 0) {
+            new String[] {"ID", "Item Name", "Description", "Category", "Location", "Date Found", "Found By", "Status"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;   // edits go through the dialog, not the table
@@ -39,24 +47,56 @@ public class ItemPanel extends JPanel {
     public ItemPanel() {
         setLayout(new BorderLayout(8, 8));
 
-        //changed the filters
         statusFilter.addItem(ALL);
         for (ItemRecord.ItemStatus status : ItemRecord.ItemStatus.values()) {
             statusFilter.addItem(status.name());
         }
+
+        categoryFilter.addItem(ALL);
+        for (String c : Constants.ITEM_CATEGORIES) {
+            categoryFilter.addItem(c);
+        }
+
+        yearFilter.addItem(ALL);
+        int thisYear = LocalDate.now().getYear();
+        for (int y = thisYear; y >= thisYear - 5; y--) {
+            yearFilter.addItem(String.valueOf(y));
+        }
+
+        monthFilter.addItem(ALL);
+        for (Month m : Month.values()) {
+            monthFilter.addItem(m.getDisplayName(TextStyle.FULL, Locale.ENGLISH));
+        }
+
         JButton applyButton = new JButton("Apply Filter");
         applyButton.addActionListener(e -> refresh());
         JButton clearButton = new JButton("Clear Filter");
         clearButton.addActionListener(e -> {
             statusFilter.setSelectedIndex(0);
+            categoryFilter.setSelectedIndex(0);
+            yearFilter.setSelectedIndex(0);
+            monthFilter.setSelectedIndex(0);
             refresh();
         });
-        
-        JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        filters.add(new JLabel("Status:"));
-        filters.add(statusFilter);
-        filters.add(applyButton);
-        filters.add(clearButton);
+
+        // Two rows so everything fits in the window
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        row1.add(new JLabel("Status:"));
+        row1.add(statusFilter);
+        row1.add(new JLabel("Category:"));
+        row1.add(categoryFilter);
+
+        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        row2.add(new JLabel("Year found:"));
+        row2.add(yearFilter);
+        row2.add(new JLabel("Month found:"));
+        row2.add(monthFilter);
+        row2.add(applyButton);
+        row2.add(clearButton);
+
+        JPanel filters = new JPanel(new GridLayout(2, 1));
+        filters.add(row1);
+        filters.add(row2);
 
         JButton viewButton = new JButton("View");
         viewButton.addActionListener(e -> viewSelected());
@@ -82,32 +122,32 @@ public class ItemPanel extends JPanel {
         refresh();
     }
 
-    // Reloads the table using the current filter choices
+    // Reloads the table using all four filter choices; "(All)" means no filter
     private void refresh() {
-        String status = ALL.equals(statusFilter.getSelectedItem()) ? null : (String) statusFilter.getSelectedItem();
+        String statusText = (String) statusFilter.getSelectedItem();
+        ItemRecord.ItemStatus status = ALL.equals(statusText) ? null : ItemRecord.ItemStatus.valueOf(statusText);
+
+        String category = ALL.equals(categoryFilter.getSelectedItem()) ? null : (String) categoryFilter.getSelectedItem();
+
+        Integer year = ALL.equals(yearFilter.getSelectedItem())
+                ? null : Integer.valueOf((String) yearFilter.getSelectedItem());
+
+        Integer month = monthFilter.getSelectedIndex() == 0
+                ? null : Integer.valueOf(monthFilter.getSelectedIndex());
+
         try {
-            List<ItemRecord> items;
-
-            if (status == null) {
-                items = dao.listAll();
-            } else {
-                items = dao.listByStatus(ItemRecord.ItemStatus.valueOf(status));
-            }
-
-
+            List<ItemRecord> items = dao.listFiltered(status, category, year, month);
             tableModel.setRowCount(0);
-            
             for (ItemRecord i : items) {
                 tableModel.addRow(new Object[] {
-                    i.getItemId(),
-                    i.getItemName(),
-                    i.getDescription(),
-                    i.getCategory(),
-                    i.getLocationLabel(),
-                    i.getDateFound(),
-                    i.getFoundBy(),
-                    i.getItemStatus()
-                });
+                        i.getItemId(),
+                        i.getItemName(),
+                        i.getDescription(),
+                        i.getCategory(),
+                        i.getLocationLabel(),
+                        i.getDateFound(),
+                        i.getFoundBy(),
+                        i.getItemStatus()});
             }
         } catch (SQLException ex) {
             showError("Could not load items", ex);
