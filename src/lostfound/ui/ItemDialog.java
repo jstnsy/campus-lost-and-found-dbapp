@@ -30,29 +30,12 @@ import lostfound.model.CampusLocation;
 
 // Pop-up form used to add, edit, or view an item.
 public class ItemDialog extends JDialog {
-
-    private static final String NONE = "(none)";
-
-
-    //for the enum
-    private static final String[] CATEGORIES = {
-        "Electronics",
-        "Bags",
-        "Clothing",
-        "IDs and Cards",
-        "Wallets",
-        "Keys",
-        "Books and Stationery",
-        "Water Bottles",
-        "Accessories",
-        "Other"
-    };
-
+    
     private final boolean readOnly;
     private final JTextField itemName = new JTextField(20);
     private final JTextField description = new JTextField(20);
-    private final JComboBox<String> category = new JComboBox<>(CATEGORIES); //dropbox with the enums
     private final JComboBox<CampusLocation> locationId = new JComboBox<>(); //dropbox with campus locations
+    private final JComboBox<String> category = new JComboBox<>(Constants.ITEM_CATEGORIES.toArray(new String[0])); // dropbox with the categories
     private final JTextField dateFound = new JTextField(20);
     private final JTextField foundBy = new JTextField(20);
     private final JComboBox<ItemStatus> itemStatus = new JComboBox<>(ItemStatus.values()); //dropbox with the status
@@ -68,7 +51,7 @@ public class ItemDialog extends JDialog {
         loadLocations();
 
         if (existing != null) {
-            itemName.setText(existing.getItem_name());
+            itemName.setText(existing.getItemName());
             description.setText(existing.getDescription());
             category.setSelectedItem(existing.getCategory());
             
@@ -76,25 +59,32 @@ public class ItemDialog extends JDialog {
             for (int i = 0; i < locationId.getItemCount(); i++) {
                 CampusLocation location = locationId.getItemAt(i);
 
-                if (location.getLocationId() == existing.getLocation_id()) {
+                if (location.getLocationId() == existing.getLocationId()) {
                     locationId.setSelectedIndex(i);
                     break;
                 }
             }
 
-            dateFound.setText(existing.getDate_found().toString());
-            foundBy.setText(String.valueOf(existing.getFound_by()));
-            itemStatus.setSelectedItem(existing.getItem_status());
+            dateFound.setText(existing.getDateFound().toString());
+            foundBy.setText(String.valueOf(existing.getFoundBy()));
+            itemStatus.setSelectedItem(existing.getItemStatus());
         } else {
             dateFound.setText(LocalDate.now().toString());
             itemStatus.setSelectedItem(ItemStatus.UNCLAIMED);
         }
 
-        /* 
-        // Added after the fields are filled in, so loading a user does not clear its ID
-        role.addActionListener(e -> updateIdFieldState());
-        updateIdFieldState();
-        */
+        // Status is managed by the claim process. By hand, staff can only
+        // mark an item Unclaimed or Disposed.
+        if (existing == null) {
+            itemStatus.setSelectedItem(ItemStatus.UNCLAIMED);
+            itemStatus.setEnabled(false);
+        } else if (existing.getItemStatus() == ItemStatus.PENDING
+                || existing.getItemStatus() == ItemStatus.CLAIMED) {
+            itemStatus.setEnabled(false);   // only a claim can change this
+        } else {
+            itemStatus.removeItem(ItemStatus.PENDING);
+            itemStatus.removeItem(ItemStatus.CLAIMED);
+        }
 
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
         form.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -104,7 +94,7 @@ public class ItemDialog extends JDialog {
         form.add(description);
         form.add(new JLabel("Category:"));
         form.add(category);
-        form.add(new JLabel("Location ID:"));
+        form.add(new JLabel("Location:"));
         form.add(locationId);
         form.add(new JLabel("Date found (YYYY-MM-DD):"));
         form.add(dateFound);
@@ -118,7 +108,7 @@ public class ItemDialog extends JDialog {
         if (readOnly) {
             itemName.setEditable(false);
             description.setEditable(false);
-            category.setEditable(false);
+            category.setEnabled(false);
             locationId.setEnabled(false);
             dateFound.setEditable(false);
             foundBy.setEditable(false);
