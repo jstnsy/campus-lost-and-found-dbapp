@@ -5,7 +5,6 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 
 import lostfound.dao.CampusLocationDAO;
-import lostfound.model.CampusLocation;
 
 public class ItemRecord 
 {
@@ -40,20 +39,20 @@ public class ItemRecord
         this.found_by = found_by;
     }
 
-    public int getItem_id() 
+    public int getItemId() 
     {
         return item_id;
     }
-    public void setItem_id(int item_id) 
+    public void setItemId(int item_id) 
     {
         this.item_id = item_id;
     }
 
-    public String getItem_name() 
+    public String getItemName() 
     {
         return item_name;
     }
-    public void setItem_name(String item_name) 
+    public void setItemName(String item_name) 
     {
         this.item_name = item_name;
     }
@@ -76,43 +75,43 @@ public class ItemRecord
         this.category = category;
     }
 
-    public LocalDate getDate_found() 
+    public LocalDate getDateFound() 
     {
         return date_found;
     }
-    public void setDate_found(LocalDate date_found) 
+    public void setDateFound(LocalDate date_found) 
     {
         this.date_found = date_found;
     }
 
-    public int getLocation_id() 
+    public int getLocationId() 
     {
         return location_id;
     }
-    public void setLocation_id(int location_id) 
+    public void setLocationId(int location_id) 
     {
         this.location_id = location_id;
     }
 
-    public int getFound_by() 
+    public int getFoundBy() 
     {
         return found_by;
     }
-    public void setFound_by(int found_by) 
+    public void setFoundBy(int found_by) 
     {
         this.found_by = found_by;
     }
 
-    public ItemStatus getItem_status() 
+    public ItemStatus getItemStatus() 
     {
         return item_status;
     }
-    public void setItem_status(ItemStatus item_status) 
+    public void setItemStatus(ItemStatus item_status) 
     {
         this.item_status = item_status;
     }
 
-    public String getLocation_buildingandarea() throws SQLException {
+    public String getLocationLabel() throws SQLException {
         CampusLocation location = new CampusLocationDAO().findById(location_id);
 
         if (location == null) {

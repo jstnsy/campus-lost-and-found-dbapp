@@ -7,7 +7,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import java.time.LocalDate;
 import java.sql.Date;
 
 import lostfound.DBConnection;
@@ -22,17 +21,17 @@ public class ItemRecordDAO {
                    + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, i.getItem_name());        
+            ps.setString(1, i.getItemName());        
             ps.setString(2, i.getDescription());
             ps.setString(3, i.getCategory());
-            ps.setInt(4, i.getLocation_id()); //foreign key
-            ps.setDate(5, Date.valueOf(i.getDate_found())); //date
-            ps.setInt(6, i.getFound_by());
-            ps.setString(7, i.getItem_status().name()); //enum
+            ps.setInt(4, i.getLocationId()); //foreign key
+            ps.setDate(5, Date.valueOf(i.getDateFound())); //date
+            ps.setInt(6, i.getFoundBy());
+            ps.setString(7, statusToDb(i.getItemStatus())); //enum
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
-                    i.setItem_id(keys.getInt(1));
+                    i.setItemId(keys.getInt(1));
                 }
             }
         }
@@ -43,14 +42,14 @@ public class ItemRecordDAO {
                 + "date_found = ?, found_by = ?, item_status = ? WHERE item_id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, i.getItem_name());
+            ps.setString(1, i.getItemName());
             ps.setString(2, i.getDescription());
             ps.setString(3, i.getCategory());
-            ps.setInt(4, i.getLocation_id());
-            ps.setDate(5, Date.valueOf(i.getDate_found()));
-            ps.setInt(6, i.getFound_by());
-            ps.setString(7, i.getItem_status().name());
-            ps.setInt(8, i.getItem_id());
+            ps.setInt(4, i.getLocationId());
+            ps.setDate(5, Date.valueOf(i.getDateFound()));
+            ps.setInt(6, i.getFoundBy());
+            ps.setString(7, statusToDb(i.getItemStatus()));
+            ps.setInt(8, i.getItemId());
             return ps.executeUpdate() > 0;
         }
     }
@@ -96,7 +95,7 @@ public class ItemRecordDAO {
     try (Connection conn = DBConnection.getConnection();
          PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        ps.setString(1, status.name());
+        ps.setString(1, statusToDb(status));
 
         try (ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -145,4 +144,33 @@ public class ItemRecordDAO {
         return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 
+    // Pass null for any filter you do not want to apply
+    public List<ItemRecord> listFiltered(ItemRecord.ItemStatus status, String category,
+                                         Integer year, Integer month) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM items "
+                   + "WHERE (? IS NULL OR item_status = ?) "
+                   + "AND (? IS NULL OR category = ?) "
+                   + "AND (? IS NULL OR YEAR(date_found) = ?) "
+                   + "AND (? IS NULL OR MONTH(date_found) = ?) "
+                   + "ORDER BY date_found DESC, item_id";
+        String statusText = (status == null) ? null : statusToDb(status);
+        List<ItemRecord> result = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, statusText);
+            ps.setString(2, statusText);
+            ps.setString(3, category);
+            ps.setString(4, category);
+            ps.setObject(5, year, java.sql.Types.INTEGER);
+            ps.setObject(6, year, java.sql.Types.INTEGER);
+            ps.setObject(7, month, java.sql.Types.INTEGER);
+            ps.setObject(8, month, java.sql.Types.INTEGER);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.add(fromRow(rs));
+                }
+            }
+        }
+        return result;
+    }
 }

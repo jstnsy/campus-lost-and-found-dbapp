@@ -16,7 +16,6 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-import lostfound.Constants;
 import lostfound.dao.ItemRecordDAO;
 import lostfound.model.ItemRecord;
 
@@ -100,14 +99,14 @@ public class ItemPanel extends JPanel {
             
             for (ItemRecord i : items) {
                 tableModel.addRow(new Object[] {
-                    i.getItem_id(),
-                    i.getItem_name(),
+                    i.getItemId(),
+                    i.getItemName(),
                     i.getDescription(),
                     i.getCategory(),
-                    i.getLocation_buildingandarea(),
-                    i.getDate_found(),
-                    i.getFound_by(),
-                    i.getItem_status()
+                    i.getLocationLabel(),
+                    i.getDateFound(),
+                    i.getFoundBy(),
+                    i.getItemStatus()
                 });
             }
         } catch (SQLException ex) {
@@ -160,7 +159,7 @@ public class ItemPanel extends JPanel {
         try {
             ItemRecord existing = dao.findById(id);
             if (existing == null) {
-                JOptionPane.showMessageDialog(this, "That user no longer exists.");
+                JOptionPane.showMessageDialog(this, "That item no longer exists.");
                 refresh();
                 return;
             }
@@ -168,7 +167,7 @@ public class ItemPanel extends JPanel {
             dialog.setVisible(true);
             ItemRecord edited = dialog.getResult();
             if (edited == null) return;   // cancelled
-            edited.setItem_id(id);
+            edited.setItemId(id);
             dao.update(edited);
             refresh();
         } catch (SQLException ex) {
