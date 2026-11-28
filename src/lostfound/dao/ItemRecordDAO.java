@@ -173,4 +173,25 @@ public class ItemRecordDAO {
         }
         return result;
     }
+
+    // Reads an item using a connection the caller controls (for transactions)
+    public ItemRecord findById(java.sql.Connection conn, int itemId) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM items WHERE item_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? fromRow(rs) : null;
+            }
+        }
+    }
+
+    // Changes only the status of an item, using the caller's connection
+    public void updateStatus(java.sql.Connection conn, int itemId, ItemRecord.ItemStatus status) throws SQLException {
+        String sql = "UPDATE items SET item_status = ? WHERE item_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, statusToDb(status));
+            ps.setInt(2, itemId);
+            ps.executeUpdate();
+        }
+    }
 }
