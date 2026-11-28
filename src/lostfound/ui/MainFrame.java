@@ -12,6 +12,7 @@ public class MainFrame extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Users", new UserPanel());
         tabs.addTab("Items", new ItemPanel());
+        tabs.addTab("Claims", new ClaimPanel());
         tabs.addTab("Staff Activity Report", new StaffActivityPanel());
         // Each teammate adds their own tab here later, e.g.:
         // tabs.addTab("Items", new ItemPanel());
