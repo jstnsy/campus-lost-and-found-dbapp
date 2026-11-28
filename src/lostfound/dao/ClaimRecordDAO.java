@@ -133,6 +133,36 @@ public class ClaimRecordDAO {
         }
     }
 
+    // True if this claimant already has a claim with this status on the item
+    public boolean hasClaim(Connection conn, int itemId, int claimantId, String status) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM claims WHERE item_id = ? AND claimant_id = ? AND claim_status = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            ps.setInt(2, claimantId);
+            ps.setString(3, status);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
+
+    // All claims on an item with a given status
+    public List<ClaimRecord> listByItemAndStatus(Connection conn, int itemId, String status) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM claims WHERE item_id = ? AND claim_status = ? ORDER BY claim_id";
+        List<ClaimRecord> result = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            ps.setString(2, status);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.add(fromRow(rs));
+                }
+            }
+        }
+        return result;
+    }
+
     // ---------- helpers ----------
     // Sets parameters 1 to 7, in the same order in the INSERT and the UPDATE
     private void bind(PreparedStatement ps, ClaimRecord c) throws SQLException {
