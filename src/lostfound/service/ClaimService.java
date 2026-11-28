@@ -84,6 +84,24 @@ public class ClaimService {
         });
     }
 
+    // Changes the reason of a pending claim. Its status is not touched.
+    public void updateReason(int claimId, String reason) throws SQLException, BusinessRuleException {
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new BusinessRuleException("A reason for the claim is required.");
+        }
+        inTransaction(conn -> {
+            ClaimRecord claim = claimDao.findById(conn, claimId);
+            if (claim == null) {
+                throw new BusinessRuleException("That claim no longer exists.");
+            }
+            if (!Constants.CLAIM_PENDING.equals(claim.getClaimStatus())) {
+                throw new BusinessRuleException("Only a pending claim can be edited.");
+            }
+            claim.setClaimReason(reason.trim());
+            claimDao.update(conn, claim);
+        });
+    }
+
     // ---------- internals ----------
 
     private void decide(int claimId, int staffId, boolean approve)
