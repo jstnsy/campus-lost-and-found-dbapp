@@ -13,6 +13,7 @@ public class MainFrame extends JFrame {
         tabs.addTab("Users", new UserPanel());
         tabs.addTab("Items", new ItemPanel());
         tabs.addTab("Claims", new ClaimPanel());
+        tabs.addTab("Locations", new LocationPanel());
         tabs.addTab("Staff Activity Report", new StaffActivityPanel());
         tabs.addTab("Found Items Report", new FoundItemsPanel());
         tabs.addTab("Recovery Rate Report", new RecoveryRatePanel());
