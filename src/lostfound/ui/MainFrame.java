@@ -16,6 +16,7 @@ public class MainFrame extends JFrame {
         tabs.addTab("Staff Activity Report", new StaffActivityPanel());
         tabs.addTab("Found Items Report", new FoundItemsPanel());
         tabs.addTab("Recovery Rate Report", new RecoveryRatePanel());
+        tabs.addTab("Claims Report", new ClaimsReportPanel());
         // Each teammate adds their own tab here later, e.g.:
         // tabs.addTab("Items", new ItemPanel());
         add(tabs);
