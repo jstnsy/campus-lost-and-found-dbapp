@@ -1,10 +1,6 @@
 package lostfound.model;
 
-import java.sql.SQLException;
-//import java.time.LocalDateTime;
 import java.time.LocalDate;
-
-import lostfound.dao.CampusLocationDAO;
 
 public class ItemRecord 
 {
@@ -109,16 +105,6 @@ public class ItemRecord
     public void setItemStatus(ItemStatus item_status) 
     {
         this.item_status = item_status;
-    }
-
-    public String getLocationLabel() throws SQLException {
-        CampusLocation location = new CampusLocationDAO().findById(location_id);
-
-        if (location == null) {
-            return "Unknown Location";
-        }
-
-        return location.getBuildingName() + " - " + location.getSpecificArea() + " - " + location.getLocationType();
     }
 
     //copied from userrecord with some changes idk what it does

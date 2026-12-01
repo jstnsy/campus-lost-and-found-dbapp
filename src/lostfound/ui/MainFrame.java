@@ -1,5 +1,7 @@
 package lostfound.ui;
 
+import java.awt.Component;
+
 import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
 
@@ -18,11 +20,24 @@ public class MainFrame extends JFrame {
         tabs.addTab("Found Items Report", new FoundItemsPanel());
         tabs.addTab("Recovery Rate Report", new RecoveryRatePanel());
         tabs.addTab("Claims Report", new ClaimsReportPanel());
-        // Each teammate adds their own tab here later, e.g.:
-        // tabs.addTab("Items", new ItemPanel());
-        add(tabs);
 
-        setSize(800, 500);
+        // Reload a record tab each time it is opened, so it never shows stale data
+        // (for example, an item's status after a claim was approved)
+        tabs.addChangeListener(e -> {
+            Component tab = tabs.getSelectedComponent();
+            if (tab instanceof UserPanel) {
+                ((UserPanel) tab).refresh();
+            } else if (tab instanceof ItemPanel) {
+                ((ItemPanel) tab).refresh();
+            } else if (tab instanceof ClaimPanel) {
+                ((ClaimPanel) tab).refresh();
+            } else if (tab instanceof LocationPanel) {
+                ((LocationPanel) tab).refresh();
+            }
+        });
+
+        add(tabs);
+        setSize(1100, 650);
         setLocationRelativeTo(null);   // center on screen
     }
 }

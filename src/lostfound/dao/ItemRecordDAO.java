@@ -75,17 +75,6 @@ public class ItemRecordDAO {
         }
     }
 
-/*  idk theres no null ig?
-    public List<ItemRecord> listAll() throws SQLException {
-        return listFiltered(null, null);
-    }
-
-    
-    public List<ItemRecord> listFiltered() throws SQLException {
-    } 
-
-    
-*/
     //filter for claimed or unclaimed
     public List<ItemRecord> listByStatus(ItemRecord.ItemStatus status) throws SQLException {
     String sql = "SELECT " + COLUMNS + " FROM items WHERE item_status = ?";

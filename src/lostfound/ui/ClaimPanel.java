@@ -132,7 +132,7 @@ public class ClaimPanel extends JPanel {
     }
 
     // Reloads the table using the three filters; "(All)" means no filter
-    private void refresh() {
+    public void refresh() {
         String status = ALL.equals(statusFilter.getSelectedItem()) ? null : (String) statusFilter.getSelectedItem();
         Integer year = ALL.equals(yearFilter.getSelectedItem())
                 ? null : Integer.valueOf((String) yearFilter.getSelectedItem());
