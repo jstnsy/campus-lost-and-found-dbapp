@@ -91,7 +91,7 @@ public class UserPanel extends JPanel {
     }
 
     // Reloads the table using the current filter choices
-    private void refresh() {
+    public void refresh() {
         String role = ALL.equals(roleFilter.getSelectedItem()) ? null : (String) roleFilter.getSelectedItem();
         String dept = ALL.equals(departmentFilter.getSelectedItem()) ? null : (String) departmentFilter.getSelectedItem();
         try {

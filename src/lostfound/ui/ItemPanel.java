@@ -8,6 +8,8 @@ import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.TextStyle;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Locale;
 
 import javax.swing.JButton;
@@ -23,6 +25,10 @@ import javax.swing.table.DefaultTableModel;
 
 import lostfound.Constants;
 import lostfound.dao.ItemRecordDAO;
+import lostfound.dao.CampusLocationDAO;
+import lostfound.dao.UserRecordDAO;
+import lostfound.model.CampusLocation;
+import lostfound.model.UserRecord;
 import lostfound.model.ItemRecord;
 
 // The "Items" tab: list, filter, view, add, edit, and delete items.
@@ -31,6 +37,8 @@ public class ItemPanel extends JPanel {
     private static final String ALL = "(All)";
 
     private final ItemRecordDAO dao = new ItemRecordDAO();
+    private final CampusLocationDAO locationDao = new CampusLocationDAO();
+    private final UserRecordDAO userDao = new UserRecordDAO();
     private final JComboBox<String> statusFilter = new JComboBox<>();
     private final JComboBox<String> categoryFilter = new JComboBox<>();
     private final JComboBox<String> yearFilter = new JComboBox<>();
@@ -123,7 +131,7 @@ public class ItemPanel extends JPanel {
     }
 
     // Reloads the table using all four filter choices; "(All)" means no filter
-    private void refresh() {
+    public void refresh() {
         String statusText = (String) statusFilter.getSelectedItem();
         ItemRecord.ItemStatus status = ALL.equals(statusText) ? null : ItemRecord.ItemStatus.valueOf(statusText);
 
@@ -137,6 +145,17 @@ public class ItemPanel extends JPanel {
 
         try {
             List<ItemRecord> items = dao.listFiltered(status, category, year, month);
+
+            // Load names once instead of once per row
+            Map<Integer, String> locationNames = new HashMap<>();
+            for (CampusLocation c : locationDao.listAll()) {
+                locationNames.put(c.getLocationId(), c.getBuildingName() + " - " + c.getSpecificArea());
+            }
+            Map<Integer, String> userNames = new HashMap<>();
+            for (UserRecord u : userDao.listAll()) {
+                userNames.put(u.getUserId(), u.getFirstName() + " " + u.getLastName());
+            }
+
             tableModel.setRowCount(0);
             for (ItemRecord i : items) {
                 tableModel.addRow(new Object[] {
@@ -144,9 +163,9 @@ public class ItemPanel extends JPanel {
                         i.getItemName(),
                         i.getDescription(),
                         i.getCategory(),
-                        i.getLocationLabel(),
+                        locationNames.get(i.getLocationId()),
                         i.getDateFound(),
-                        i.getFoundBy(),
+                        userNames.get(i.getFoundBy()),
                         i.getItemStatus()});
             }
         } catch (SQLException ex) {

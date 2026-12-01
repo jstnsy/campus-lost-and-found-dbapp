@@ -110,7 +110,7 @@ public class LocationPanel extends JPanel {
     }
 
     // Reloads the table using the current filter choices
-    private void refresh() {
+    public void refresh() {
         String type = ALL.equals(typeFilter.getSelectedItem()) ? null : (String) typeFilter.getSelectedItem();
         String building = ALL.equals(buildingFilter.getSelectedItem()) ? null : (String) buildingFilter.getSelectedItem();
         try {
